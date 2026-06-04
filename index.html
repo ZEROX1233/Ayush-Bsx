@@ -1,0 +1,627 @@
+<html><head>
+<meta charset='utf-8'/>
+<meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'/>
+<title>@FineDemon</title>
+<link href='https://fonts.googleapis.com/css2?family=Audiowide&family=Orbitron:wght@700;800;900&family=Share+Tech+Mono&family=Inter:wght@600;700;800;900&display=swap' rel='stylesheet'>
+<style>
+:root{
+  --orange:#ff7a1f;--orange-2:#ffa040;--orange-deep:#c94800;
+  --red:#ff3a3a;--pink:#ff3677;--magenta:#ff2e8a;
+  --purple:#a76bff;--purple-2:#7b3bff;--cyan:#1ad1ff;
+  --teal:#19f3d2;--ink:#fff;--bg-deep:#1a0710;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:'Inter',system-ui,sans-serif}
+html,body{height:100vh;height:100dvh;overflow:hidden;background:#0a0205;touch-action:pan-x pan-y;}
+body{color:var(--ink);display:flex;align-items:center;justify-content:center;padding:5px;}
+
+/* ═══ BACKGROUND IFRAME ═══════════════════════════════════════ */
+#bgIframe{
+  position:fixed;top:0;left:0;
+  width:100vw;height:100vh;
+  height:100dvh; /* Mobile viewport fix */
+  border:0;margin:0;padding:0;
+  z-index:2;display:block;
+  touch-action:auto !important;
+  pointer-events:auto;
+  -webkit-overflow-scrolling:touch;
+}
+
+/* ═══ LAUNCHER (mini icon) ═══════════════════════════════════ */
+.launcher{
+  position:fixed;top:12%;right:10px;
+  width:45px;height:45px;border-radius:50%;
+  background:radial-gradient(circle at 50% 35%,#2a0e10 0%,#060203 80%);
+  border:1.5px solid var(--orange);
+  box-shadow:0 0 10px var(--orange),0 0 20px rgba(255,86,48,.55),inset 0 0 8px rgba(255,122,31,.3);
+  display:grid;place-items:center;cursor:pointer;
+  z-index:9999;color:#fff;
+  font-family:'Orbitron',sans-serif;font-weight:900;font-size:7px;
+  letter-spacing:1px;text-shadow:0 0 6px var(--orange);text-align:center;
+  animation:pulseRing 2.5s ease-in-out infinite;
+  touch-action:manipulation;
+  transition:opacity 0.35s ease, visibility 0.35s ease;
+}
+@keyframes pulseRing{
+  0%,100%{box-shadow:0 0 10px var(--orange),0 0 20px rgba(255,86,48,.5),inset 0 0 8px rgba(255,122,31,.3)}
+  50%{box-shadow:0 0 15px var(--orange),0 0 35px rgba(255,86,48,.8),inset 0 0 15px rgba(255,122,31,.6)}
+}
+
+/* ═══ STAGE / PANEL ═══════════════════════════════════════════ */
+.stage{
+  position:fixed;
+  width:210px;display:none;
+  z-index:1001;
+  cursor:grab;
+  touch-action:none;
+  user-select:none;
+}
+.stage:active{cursor:grabbing;}
+.stage::before{
+  content:'';position:absolute;inset:-12px;
+  background:radial-gradient(closest-side at 50% 50%,rgba(255,86,48,.45) 0%,transparent 70%);
+  filter:blur(10px);animation:auraBreath 3s ease-in-out infinite;
+  pointer-events:none;z-index:-1;
+}
+@keyframes auraBreath{
+  0%,100%{opacity:.7;transform:scale(1)}
+  50%{opacity:1;transform:scale(1.05)}
+}
+.shape{--c:12px;clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c));}
+.panel-shell{
+  position:relative;
+  background:linear-gradient(180deg,#ff8a3a 0%,#ff4f1f 35%,#c92a18 70%,#7a1a10 100%);
+  padding:1.5px;
+  filter:drop-shadow(0 0 8px rgba(255,122,31,.6)) drop-shadow(0 0 15px rgba(255,86,48,.4));
+}
+.panel{
+  position:relative;width:100%;
+  background:radial-gradient(120% 90% at 50% 0%,#3a0e14 0%,#200508 55%,#120206 100%);
+  padding:10px;display:flex;flex-direction:column;gap:6px;overflow:hidden;
+}
+.corner-dot{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffb04a;box-shadow:0 0 5px var(--orange),0 0 10px var(--orange);z-index:5;pointer-events:none;}
+.corner-dot.tl{top:12px;left:3px}.corner-dot.tr{top:12px;right:3px}
+.corner-dot.bl{bottom:12px;left:3px}.corner-dot.br{bottom:12px;right:3px}
+.corner-dot.bc{bottom:2px;left:50%;transform:translateX(-50%)}
+.bsx{
+  position:absolute;top:-12px;left:50%;transform:translateX(-50%);z-index:10;
+  display:inline-flex;align-items:center;gap:4px;
+  font-family:'Inter',sans-serif;font-weight:900;font-size:8px;letter-spacing:1px;
+  color:#fff;padding:4px 10px;border-radius:99px;
+  background:linear-gradient(180deg,#ff8a55 0%,#ff3a55 60%,#c91f3a 100%);
+  box-shadow:0 0 8px rgba(255,80,80,.6),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -2px 4px rgba(140,20,20,.5);
+  text-shadow:0 1px 0 rgba(0,0,0,.4);white-space:nowrap;
+}
+.bsx .bolt{color:#ffe27a;text-shadow:0 0 5px #ffd03a;font-size:9px}
+.locked{
+  position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);z-index:10;
+  display:inline-flex;align-items:center;gap:4px;
+  font-family:'Inter',sans-serif;font-weight:900;font-size:7.5px;letter-spacing:1px;
+  color:#fff;padding:4px 10px;border-radius:99px;white-space:nowrap;
+  background:linear-gradient(180deg,#9b6bff 0%,#5a3bff 60%,#3a1fa3 100%);
+  box-shadow:0 0 8px rgba(167,107,255,.6),inset 0 1px 0 rgba(255,255,255,.3),inset 0 -2px 4px rgba(40,10,90,.5);
+  text-shadow:0 1px 0 rgba(0,0,0,.4);
+}
+.locked .fire{filter:drop-shadow(0 0 3px #ff6a1a)}
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:4px;padding:2px 0 0;}
+.head-titles{flex:1;min-width:0}
+.head-title{font-family:'Audiowide','Orbitron',sans-serif;font-weight:400;font-size:11px;letter-spacing:1px;color:#fff;line-height:1.1;text-shadow:0 0 6px rgba(255,255,255,.3);}
+.head-sub{display:inline-flex;align-items:center;gap:3px;margin-top:2px;font-family:'Inter',sans-serif;font-weight:900;font-size:7px;letter-spacing:1px;color:var(--purple);text-shadow:0 0 4px rgba(167,107,255,.6);}
+.head-actions{display:flex;align-items:center;gap:4px}
+.actv{display:inline-flex;align-items:center;font-family:'Inter',sans-serif;font-weight:900;font-size:7px;letter-spacing:1px;color:#cfb8ff;padding:2px 6px;border-radius:99px;background:rgba(167,107,255,.08);border:1px solid rgba(167,107,255,.8);box-shadow:0 0 4px rgba(167,107,255,.5);}
+.x-btn{
+  position:absolute;top:38px;right:8px;z-index:20;
+  width:18px;height:18px;border-radius:5px;
+  background:linear-gradient(180deg,#3a1218 0%,#1a070b 100%);
+  border:1px solid rgba(255,86,48,.5);color:#fff;font-size:9px;font-weight:700;
+  display:grid;place-items:center;cursor:pointer;
+  box-shadow:0 0 4px rgba(255,86,48,.4);
+  pointer-events:all !important;touch-action:manipulation;
+}
+.x-btn:active{transform:scale(.9)}
+
+/* ═══ DISPLAY BOX (prediction area) ═══════════════════════════ */
+.display{
+  position:relative;margin:2px;padding:10px;
+  background:linear-gradient(180deg,#150307 0%,#0a0205 100%);
+  border:1px solid rgba(255,86,48,.5);border-radius:5px;
+  box-shadow:0 0 8px rgba(255,86,48,.4),inset 0 0 6px rgba(255,86,48,.1);
+  overflow:hidden;min-height:75px;
+  display:flex;flex-direction:column;justify-content:center;gap:4px;
+}
+.display::before{
+  content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,86,48,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(255,86,48,.1) 1px,transparent 1px);
+  background-size:12px 12px;
+  -webkit-mask:radial-gradient(120% 100% at 50% 50%,#000 30%,transparent 90%);
+  pointer-events:none;
+}
+.corner{position:absolute;width:10px;height:10px;border:1.5px solid var(--red);box-shadow:0 0 4px var(--red);pointer-events:none;z-index:2;}
+.corner.tl{top:3px;left:3px;border-right:none;border-bottom:none}
+.corner.tr{top:3px;right:3px;border-left:none;border-bottom:none}
+.corner.bl{bottom:3px;left:3px;border-right:none;border-top:none}
+.corner.br{bottom:3px;right:3px;border-left:none;border-top:none}
+
+/* ═══ PREDICTION LABEL ════════════════════════════════════════ */
+.pred-label{
+  position:relative;z-index:3;text-align:center;
+  font-family:'Share Tech Mono',monospace;font-size:6.5px;
+  letter-spacing:3px;color:rgba(255,160,64,.7);
+  text-transform:uppercase;
+}
+
+/* ═══ EDITABLE FIELDS ════════════════════════════════════════ */
+/* Big/Small editable */
+.edit-sz{
+  position:relative;z-index:3;
+  display:block;text-align:center;
+  font-family:'Audiowide','Orbitron',sans-serif;
+  font-size:22px;font-weight:400;
+  letter-spacing:2px;line-height:1;
+  color:var(--pink);
+  text-shadow:0 0 4px var(--pink),0 0 8px var(--pink),0 0 16px rgba(255,54,119,.5);
+  outline:none;border:none;background:transparent;
+  cursor:text;
+  user-select:text !important;-webkit-user-select:text !important;
+  caret-color:#fff;
+  pointer-events:all !important;touch-action:auto !important;
+  -webkit-tap-highlight-color:rgba(255,54,119,.2);
+  min-width:60px;
+}
+.edit-sz:empty::before{content:'BIG';opacity:.3;}
+
+/* Number editable */
+.edit-num{
+  position:relative;z-index:3;
+  display:inline-block;text-align:center;
+  font-family:'Orbitron',sans-serif;font-size:18px;font-weight:900;
+  letter-spacing:2px;line-height:1;
+  color:var(--orange-2);
+  text-shadow:0 0 4px var(--orange),0 0 10px rgba(255,122,31,.7);
+  outline:none;border:none;background:transparent;
+  cursor:text;
+  user-select:text !important;-webkit-user-select:text !important;
+  caret-color:#fff;
+  pointer-events:all !important;touch-action:auto !important;
+  min-width:22px;
+}
+
+/* Period editable */
+.period-row{
+  position:absolute;top:6px;right:6px;z-index:3;
+  display:flex;align-items:center;gap:3px;
+}
+.period-lbl{
+  font-family:'Inter',sans-serif;font-weight:900;font-size:8px;
+  letter-spacing:1px;color:var(--orange-2);
+  text-shadow:0 0 4px rgba(255,160,64,.6);
+}
+.edit-period{
+  font-family:'Share Tech Mono',monospace;font-size:8px;font-weight:700;
+  letter-spacing:1px;color:var(--orange-2);
+  text-shadow:0 0 4px rgba(255,160,64,.6);
+  outline:none;border:none;background:transparent;
+  cursor:text;
+  user-select:text !important;-webkit-user-select:text !important;
+  caret-color:#fff;
+  pointer-events:all !important;touch-action:auto !important;
+  min-width:28px;text-align:right;
+}
+.edit-period:empty::before{content:'----';opacity:.4;}
+
+/* Num+Sz row */
+.pred-main-row{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  position:relative;z-index:3;
+}
+/* seq row */
+.seq-wrap{position:relative;z-index:3;text-align:center}
+.seq{
+  display:inline-flex;align-items:center;gap:3px;
+  font-family:'Inter',sans-serif;font-weight:900;font-size:8px;letter-spacing:1px;
+  color:#fff;padding:2px 8px;border-radius:99px;
+  background:rgba(0,0,0,.5);border:1px solid rgba(167,107,255,.6);
+  box-shadow:0 0 4px rgba(167,107,255,.4);
+}
+.seq b{color:var(--pink);font-weight:900;text-shadow:0 0 4px var(--pink)}
+.pred-pop{animation:resPop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes resPop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
+
+/* edit hint */
+.edit-hint{
+  position:absolute;bottom:4px;left:50%;transform:translateX(-50%);
+  font-size:6.5px;font-family:'Share Tech Mono',monospace;
+  color:rgba(255,122,31,.35);letter-spacing:1px;pointer-events:none;
+  z-index:4;white-space:nowrap;
+}
+
+/* ═══ BUTTONS ═════════════════════════════════════════════════ */
+.exec{
+  appearance:none;cursor:pointer;border:0;width:100%;
+  margin-top:2px;padding:8px 0;border-radius:6px;
+  font-family:'Inter',sans-serif;font-weight:900;font-size:10px;letter-spacing:1.2px;
+  color:#fff;
+  background:linear-gradient(180deg,#ff9a4a 0%,#ff5a2a 45%,#d8331a 100%);
+  box-shadow:0 0 10px rgba(255,122,31,.7),0 0 20px rgba(255,86,48,.4),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -6px 10px rgba(120,30,0,.5);
+  text-shadow:0 1px 0 rgba(0,0,0,.4);
+  position:relative;overflow:hidden;transition:transform .12s ease;
+  animation:btnExec 2s ease-in-out infinite;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  pointer-events:all !important;touch-action:manipulation;z-index:20;
+}
+@keyframes btnExec{
+  0%,100%{box-shadow:0 0 10px rgba(255,122,31,.7),0 0 20px rgba(255,86,48,.4),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -6px 10px rgba(120,30,0,.5);}
+  50%{box-shadow:0 0 15px rgba(255,154,58,.9),0 0 30px rgba(255,86,48,.6),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -6px 10px rgba(120,30,0,.5);}
+}
+.exec:active{transform:scale(.96)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:5px;padding-bottom:2px;}
+.btn2{
+  appearance:none;cursor:pointer;border:0;padding:6px 0;border-radius:6px;
+  font-family:'Inter',sans-serif;font-weight:900;font-size:8px;letter-spacing:1px;
+  color:#fff;text-align:center;position:relative;overflow:hidden;
+  transition:transform .12s ease;display:flex;align-items:center;justify-content:center;gap:4px;
+  pointer-events:all !important;touch-action:manipulation;z-index:20;
+}
+.btn-hide{background:linear-gradient(180deg,#3a3640 0%,#1c181f 100%);border:1px solid rgba(255,255,255,.08);box-shadow:0 3px 8px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08);}
+.btn-mode{background:linear-gradient(180deg,#5fe7ff 0%,#1a8cff 100%);box-shadow:0 0 8px rgba(26,140,255,.5),0 0 15px rgba(95,231,255,.3),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -4px 8px rgba(0,40,100,.4);text-shadow:0 1px 0 rgba(0,30,80,.4);}
+.btn2:active{transform:scale(.95)}
+</style>
+</head>
+<body>
+
+<!-- ═══ BACKGROUND IFRAME ═════════════════════════════════════ -->
+<iframe
+  id='bgIframe'
+  src='https://www.yaarwin.org/#/login'
+  scrolling='yes'
+  frameborder='0'
+  allow='fullscreen'
+  style='position:fixed;top:0;left:0;width:100vw;height:100vh;height:100dvh;border:0;z-index:2;display:block;touch-action:auto;pointer-events:auto;-webkit-overflow-scrolling:touch;'
+></iframe>
+
+<!-- ═══ MINI LAUNCHER ═════════════════════════════════════════ -->
+<div id='mini' class='launcher' onclick='openM()'>
+  <img src='https://i.postimg.cc/524Ywb3j/IMG-20260604-123740-783.jpg'
+    style='width:100%;height:100%;object-fit:cover;border-radius:50%;'
+    onerror="this.style.display='none';this.parentNode.innerHTML+='AI';">
+</div>
+
+<!-- ═══ PANEL ════════════════════════════════════════════════ -->
+<div id='main' class='stage'>
+  <div class='bsx'><span class='bolt'>⚡</span> NUMBER PANEL <span class='bolt'>⚡</span></div>
+  <div class='panel-shell shape'>
+    <div class='panel shape'>
+      <span class='corner-dot tl'></span><span class='corner-dot tr'></span>
+      <span class='corner-dot bl'></span><span class='corner-dot br'></span>
+      <span class='corner-dot bc'></span>
+
+      <div class='head'>
+        <div class='head-titles'>
+          <div class='head-title'><br>𝗔𝗬𝗨𝗦𝗛 𝗩𝗜𝗣 𝗠𝗢𝗗</div>
+          <div class='head-sub'>🐍 PREMIUM MOD</div>
+        </div>
+        <div class='head-actions'><span class='actv'>ACTV</span></div>
+      </div>
+      <button class='x-btn' id='xBtn'>✕</button>
+
+      <!-- ── PREDICTION DISPLAY ───────────────────────────── -->
+      <div class='display'>
+        <span class='corner tl'></span><span class='corner tr'></span>
+        <span class='corner bl'></span><span class='corner br'></span>
+
+        <!-- Period number — top right, editable -->
+        <div class='period-row'>
+          <span class='period-lbl'>PRD:</span>
+          <span id='editPeriod' class='edit-period' contenteditable='true' spellcheck='false'>----</span>
+        </div>
+
+        <div class='pred-label'></div>
+
+        <!-- Big/Small + Number — editable -->
+        <div class='pred-main-row' id='predMainRow'>
+          <span id='editSz' class='edit-sz' contenteditable='true' spellcheck='false'>READY</span>
+          <span id='editNum' class='edit-num' contenteditable='true' spellcheck='false'></span>
+        </div>
+
+        <div class='seq-wrap'>
+          <span class='seq'>SEQ: <b id='seqNum' contenteditable='true' spellcheck='false' style='outline:none;cursor:text;user-select:text;-webkit-user-select:text;caret-color:#fff;pointer-events:all;touch-action:auto;min-width:30px;display:inline-block;'>#----</b></span>
+        </div>
+
+        <span class='edit-hint'></span>
+      </div>
+
+      <button class='exec' id='btnExec'>🐍 EXEC NUM</button>
+      <div class='row2'>
+        <button class='btn2 btn-hide' id='btnHide'>⊘ HIDE</button>
+        <button class='btn2 btn-mode' id='btnMode'>MODE: NUM</button>
+      </div>
+    </div>
+  </div>
+  <div class='locked'><span class='fire'>🔥</span> 100% SECURE <span class='fire'>🔥</span></div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════════════════════ */
+var state   = 'waiting';
+var balance = '0.00';
+var results = {};
+var mIdx    = 0;
+const modes = ['NUM','BIG/SMALL','COLOR'];
+
+/* ── Period ID ── */
+function getP(){
+  var d = new Date();
+  var y = d.getUTCFullYear();
+  var m = String(d.getUTCMonth()+1).padStart(2,'0');
+  var day = String(d.getUTCDate()).padStart(2,'0');
+  var totalMinutes = d.getUTCHours()*60 + d.getUTCMinutes();
+  var sfx = String(10001 + totalMinutes);
+  return y+m+day+'1000'+sfx;
+}
+
+/* ════════════════════════════════════════════════════════════
+   OPEN / CLOSE
+════════════════════════════════════════════════════════════ */
+function openM(){
+  document.getElementById('main').style.display = 'block';
+  document.getElementById('mini').style.display = 'none';
+  if(window.TeamBridge) TeamBridge.resizeView(window.screen.width||430, 430);
+  render();
+}
+function closeM(){
+  document.getElementById('main').style.display = 'none';
+  document.getElementById('mini').style.display = 'grid';
+  if(window.TeamBridge) TeamBridge.resizeView(85,85);
+}
+document.getElementById('xBtn').addEventListener('click',   function(e){ e.stopPropagation(); closeM(); });
+document.getElementById('btnHide').addEventListener('click', function(e){ e.stopPropagation(); closeM(); });
+
+/* ════════════════════════════════════════════════════════════
+   RENDER — writes to editable spans
+════════════════════════════════════════════════════════════ */
+function render(){
+  var eSz   = document.getElementById('editSz');
+  var eNum  = document.getElementById('editNum');
+  var ePrd  = document.getElementById('editPeriod');
+  var eSeq  = document.getElementById('seqNum');
+  var btn   = document.getElementById('btnExec');
+  var cleanBal = parseFloat(balance.replace(/[^0-9.-]+/g,''));
+
+  if(state === 'reg'){
+    eSz.innerText  = 'REGISTER';
+    eNum.innerText = '';
+    ePrd.innerText = '----';
+    eSeq.innerHTML = '<span style="color:#ff3a3a">LOGIN REQ</span>';
+    btn.innerText  = 'REGISTER NOW';
+    btn.disabled   = false;
+    btn.onclick    = function(){
+      if(window.TeamBridge) TeamBridge.loadUrl('/main/mine/wallet/deposit');
+      else window.location.href = '/main/mine/wallet/deposit';
+    };
+  }
+  else if(state === 'waiting'){
+    eSz.innerText  = 'WAITING';
+    eNum.innerText = '';
+    ePrd.innerText = '----';
+    eSeq.innerHTML = '🟢';
+    btn.innerText  = '🐍 EXEC NUM';
+    btn.disabled   = false;
+    btn.onclick    = nextHack;
+  }
+  else if(state === 'scanning'){
+    eSz.innerText  = 'SCAN...';
+    eNum.innerText = '';
+    btn.innerText  = 'FETCHING...';
+    btn.disabled   = true;
+    btn.onclick    = null;
+  }
+  else if(state === 'wingo' || state === 'result'){
+    var cp = getP();
+    if(results[cp]){
+      var res = results[cp];
+      var szTxt='', numTxt='';
+      if(modes[mIdx] === 'NUM'){
+        szTxt  = res.sz;
+        numTxt = String(res.n);
+      } else if(modes[mIdx] === 'BIG/SMALL'){
+        szTxt  = res.sz;
+        numTxt = '';
+      } else {
+        if(res.n===0||res.n===5) szTxt='VIOLET';
+        else if(res.n%2===0)    szTxt='RED';
+        else                    szTxt='GREEN';
+        numTxt = '';
+      }
+      eSz.innerText  = szTxt;
+      eNum.innerText = numTxt;
+      ePrd.innerText = String(cp).slice(-4);
+      eSeq.innerHTML = '#'+String(cp).slice(-4);
+      eSz.classList.remove('pred-pop'); void eSz.offsetWidth; eSz.classList.add('pred-pop');
+      btn.innerText  = 'NEXT RESULT';
+      btn.disabled   = false;
+      btn.onclick    = nextHack;
+    } else {
+      eSz.innerText  = 'READY';
+      eNum.innerText = '';
+      ePrd.innerText = '----';
+      eSeq.innerHTML = '#----';
+      btn.innerText  = '🐍 EXEC NUM';
+      btn.disabled   = false;
+      btn.onclick    = nextHack;
+    }
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   ROUTE (TeamBridge calls this)
+════════════════════════════════════════════════════════════ */
+function route(r, bal){
+  balance = bal;
+  if(state==='scanning' || (state==='result' && r==='wingo')) return;
+  state = r;
+  render();
+}
+
+/* ════════════════════════════════════════════════════════════
+   NEXT HACK
+════════════════════════════════════════════════════════════ */
+function nextHack(){
+  if(state==='scanning') return;
+  var cp = getP();
+  if(results[cp]){
+    if(window.TeamBridge) TeamBridge.speak('Wait for next period.');
+    render(); return;
+  }
+  state = 'scanning'; render();
+  setTimeout(function(){
+    var n  = Math.floor(Math.random()*10);
+    var sz = (n<5)?'SMALL':'BIG';
+    results[cp] = {n:n, sz:sz};
+    state = 'result'; render();
+    var spk = '';
+    if(modes[mIdx]==='NUM')            spk = sz+' '+n;
+    else if(modes[mIdx]==='BIG/SMALL') spk = sz;
+    else { if(n===0||n===5) spk='VIOLET'; else if(n%2===0) spk='RED'; else spk='GREEN'; }
+    if(window.TeamBridge) TeamBridge.speak(spk);
+  }, 3500);
+}
+
+/* ════════════════════════════════════════════════════════════
+   MODE TOGGLE
+════════════════════════════════════════════════════════════ */
+document.getElementById('btnMode').addEventListener('click', function(e){
+  e.stopPropagation();
+  mIdx = (mIdx+1) % modes.length;
+  this.innerText = 'MODE: '+modes[mIdx];
+  if(state==='result') render();
+});
+
+/* ════════════════════════════════════════════════════════════
+   EXEC BUTTON — stop propagation so drag doesn't fire
+════════════════════════════════════════════════════════════ */
+document.getElementById('btnExec').addEventListener('click', function(e){
+  e.stopPropagation();
+});
+
+/* ════════════════════════════════════════════════════════════
+   IFRAME URL SETTER (call from TeamBridge or console)
+   setBgUrl('https://example.com')
+════════════════════════════════════════════════════════════ */
+function setBgUrl(url){
+  var f = document.getElementById('bgIframe');
+  if(f && url) f.src = url;
+}
+
+/* ════════════════════════════════════════════════════════════
+   DRAG / MOVE — panel draggable anywhere on screen
+════════════════════════════════════════════════════════════ */
+(function(){
+  var el   = document.getElementById('main');
+  var drag = false;
+  var ox=0, oy=0, startX=0, startY=0;
+
+  /* Set initial position (centered top area) */
+  var W = window.innerWidth, H = window.innerHeight;
+  el.style.left = Math.max(0, (W - 210)/2) + 'px';
+  el.style.top  = Math.max(20, H * 0.18) + 'px';
+
+  function onStart(cx, cy){
+    /* Don't drag if touch started on interactive element */
+    var t = document.elementFromPoint(cx, cy);
+    if(t && (t.tagName==='BUTTON'||t.tagName==='SPAN'&&t.isContentEditable||t.isContentEditable)) return;
+    drag  = true;
+    ox    = el.offsetLeft;
+    oy    = el.offsetTop;
+    startX= cx; startY= cy;
+    el.style.transition = 'none';
+    el.style.cursor     = 'grabbing';
+  }
+  function onMove(cx, cy){
+    if(!drag) return;
+    var dx = cx - startX, dy = cy - startY;
+    var nx = Math.max(0, Math.min(window.innerWidth  - el.offsetWidth,  ox+dx));
+    var ny = Math.max(0, Math.min(window.innerHeight - el.offsetHeight, oy+dy));
+    el.style.left = nx+'px';
+    el.style.top  = ny+'px';
+  }
+  function onEnd(){ drag=false; el.style.cursor='grab'; }
+
+  /* Mouse */
+  el.addEventListener('mousedown',  function(e){ onStart(e.clientX, e.clientY); });
+  window.addEventListener('mousemove', function(e){ onMove(e.clientX, e.clientY); });
+  window.addEventListener('mouseup',   onEnd);
+
+  /* Touch — dynamic listener: only active while dragging → iframe scroll free */
+  function onTouchMove(e){
+    if(!drag) return;
+    onMove(e.touches[0].clientX, e.touches[0].clientY);
+  }
+  function onTouchEnd(){
+    onEnd();
+    document.removeEventListener('touchmove', onTouchMove);
+    document.removeEventListener('touchend',  onTouchEnd);
+  }
+  el.addEventListener('touchstart', function(e){
+    var t = e.touches[0];
+    onStart(t.clientX, t.clientY);
+    if(drag){
+      document.addEventListener('touchmove', onTouchMove, {passive:true});
+      document.addEventListener('touchend',  onTouchEnd);
+    }
+  }, {passive:true});
+
+  /* Keep in bounds on resize */
+  window.addEventListener('resize', function(){
+    var nx = Math.min(el.offsetLeft, window.innerWidth  - el.offsetWidth);
+    var ny = Math.min(el.offsetTop,  window.innerHeight - el.offsetHeight);
+    el.style.left = Math.max(0,nx)+'px';
+    el.style.top  = Math.max(0,ny)+'px';
+  });
+})();
+
+/* Initial render */
+render();
+
+/* ━━━━━━━━━ LAUNCHER AUTO-HIDE (Bet Panel Fix) ━━━━━━━━━
+   Jab user game ke andar tap karta hai (iframe focus),
+   launcher hide ho jaata hai taaki WinGo ka Confirm button
+   freely click ho sake. 12s baad ya focus wapas aane pe restore. */
+var _lncT = null;
+
+function _hideLnc(){
+  var l = document.getElementById('mini');
+  if(!l || l.style.display === 'none') return;
+  l.style.opacity     = '0';
+  l.style.visibility  = 'hidden';
+  l.style.pointerEvents = 'none';
+  clearTimeout(_lncT);
+  _lncT = setTimeout(_restoreLnc, 12000);
+}
+
+function _restoreLnc(){
+  clearTimeout(_lncT);
+  var l = document.getElementById('mini');
+  var m = document.getElementById('main');
+  if(!l) return;
+  if(m && m.style.display === 'block') return; // panel open hai
+  if(l.style.display !== 'none'){
+    l.style.opacity     = '1';
+    l.style.visibility  = 'visible';
+    l.style.pointerEvents = 'auto';
+  }
+}
+
+window.addEventListener('blur', _hideLnc);
+window.addEventListener('focus', function(){
+  clearTimeout(_lncT);
+  setTimeout(_restoreLnc, 400);
+});
+
+var _origCloseM = closeM;
+closeM = function(){
+  _origCloseM();
+  setTimeout(_restoreLnc, 300);
+};
+</script>
+</body></html>
